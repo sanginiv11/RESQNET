@@ -19,7 +19,7 @@ import {
   Ambulance,
 } from "lucide-react";
 import { coordinates, searchPlace, valid } from "./services/locations";
-import { apiFetch } from "./services/api";
+import { apiFetch, preview } from "./services/api";
 
 export function Modal({ title, close, children }) {
   const ref = useRef(null);
@@ -180,18 +180,22 @@ export function Services({ items, show, load, status }) {
         Distances are straight-line estimates from your selected point. Filters
         on the map apply here.
       </p>
-      <button
-        className="secondary"
-        disabled={status === "loading"}
-        onClick={load}
-      >
-        <RefreshCw size={16} />
-        {status === "loading" ? "Searching…" : "Find OpenStreetMap services"}
-      </button>
+      {!preview && (
+        <button
+          className="secondary"
+          disabled={status === "loading"}
+          onClick={load}
+        >
+          <RefreshCw size={16} />
+          {status === "loading" ? "Searching…" : "Find OpenStreetMap services"}
+        </button>
+      )}
       <p role="status" className="muted">
         {
           {
-            demo: "Illustrative markers only. Search to load mapped facilities.",
+            demo: preview
+              ? "Preview uses illustrative services only."
+              : "Illustrative markers only. Search to load mapped facilities.",
             failed: "No mapped services available. Showing demo markers.",
             partial: "Some categories are unavailable.",
             ready: "Map listings may be outdated. Availability is unverified.",
@@ -336,8 +340,9 @@ export function Review({ point, type, description, complete, lock }) {
     <form onSubmit={submit}>
       <p className="warning">
         <AlertCircle size={19} />
-        This publishes your coordinates and text to a public demo. Use fictional
-        details only. No help will be sent.
+        {preview
+          ? "Preview reports stay in this tab until refresh. No help will be sent."
+          : "This publishes your coordinates and text to a public demo. Use fictional details only. No help will be sent."}
       </p>
       <h3>{type}</h3>
       <p>

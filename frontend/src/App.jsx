@@ -15,7 +15,7 @@ import {
   ShieldCheck,
 } from "lucide-react";
 import L from "leaflet";
-import { apiFetch } from "./services/api";
+import { apiFetch, preview } from "./services/api";
 import { start, types, samples, nearby } from "./services/locations";
 import City from "./City";
 import MapView from "./MapView";
@@ -339,7 +339,9 @@ function App() {
             )}
             <div className="privacy">
               <ShieldCheck size={15} />
-              Public demo · Use fictional details only
+              {preview
+                ? "Preview · Reports reset on refresh"
+                : "Public demo · Use fictional details only"}
             </div>
           </div>
         </aside>

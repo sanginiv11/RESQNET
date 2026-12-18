@@ -17,6 +17,8 @@
 
 ## Response map
 
+Netlify deploy previews use in-memory reports and illustrative services. Refreshing clears preview reports. Production uses the shared Flask API.
+
 ![RESQNET desktop with animated city artwork, incident form and Leaflet map](docs/response-map.png)
 
 [Mobile map](docs/mobile-map.png) · [Mobile report form](docs/mobile-form.png)
