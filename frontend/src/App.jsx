@@ -1,3 +1,4 @@
+import { apiFetch } from "./services/api.js";
 import { useState, useEffect } from "react";
 import { MapContainer, TileLayer, Marker, Popup, CircleMarker, useMap } from "react-leaflet";
 import "leaflet/dist/leaflet.css";
@@ -104,7 +105,7 @@ function App() {
   // SAFE DATA LOADING
   const loadRequests = async () => {
     try {
-      const response = await fetch("https://resqnet-mktu.onrender.com/requests");
+      const response = await apiFetch("/requests");
       const data = await response.json();
       setRequests(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -116,7 +117,7 @@ function App() {
   // Load responders (vehicle tracking)
   const loadResponders = async () => {
     try {
-      const response = await fetch("https://resqnet-mktu.onrender.com/responders");
+      const response = await apiFetch("/responders");
       const data = await response.json();
       setResponders(Array.isArray(data) ? data : []);
     } catch (err) {
@@ -129,17 +130,17 @@ function App() {
   const loadNearbyServices = async (lat, lng) => {
     try {
       const [hospitalsRes, fireRes, policeRes] = await Promise.all([
-        fetch("https://resqnet-mktu.onrender.com/nearby/hospitals", {
+        apiFetch("/nearby/hospitals", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ lat, lng })
         }),
-        fetch("https://resqnet-mktu.onrender.com/nearby/fire-stations", {
+        apiFetch("/nearby/fire-stations", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ lat, lng })
         }),
-        fetch("https://resqnet-mktu.onrender.com/nearby/police-stations", {
+        apiFetch("/nearby/police-stations", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ lat, lng })
@@ -301,7 +302,7 @@ function App() {
     }
 
     try {
-      const res = await fetch("https://resqnet-mktu.onrender.com/request-help", {
+      const res = await apiFetch("/request-help", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -473,7 +474,9 @@ function App() {
         </button>
       </div>
 
-      {/* HEADER */}
+      <p role="status" style={{ textAlign: "center" }}>
+        Public simulation only. Use fictional details and locations. No emergency services are contacted.
+      </p>
       <h1
         style={{
           textAlign: "center",
