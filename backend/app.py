@@ -1,6 +1,7 @@
 from datetime import datetime
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+import math
 import os
 import sqlite3
 import json
@@ -61,25 +62,18 @@ def fetch_nearby_services(lat, lng, service_type, radius=5000):
     radius: search radius in meters
     """
     try:
-        # Overpass API query for nearby amenities
-        if service_type == "hospital":
-            query = f"""[bbox={lat-0.05},{lng-0.05},{lat+0.05},{lng+0.05}];
-                        (node["amenity"="hospital"];way["amenity"="hospital"];);
-                        out center;"""
-        elif service_type == "fire_station":
-            query = f"""[bbox={lat-0.05},{lng-0.05},{lat+0.05},{lng+0.05}];
-                        (node["amenity"="fire_station"];way["amenity"="fire_station"];);
-                        out center;"""
-        elif service_type == "police":
-            query = f"""[bbox={lat-0.05},{lng-0.05},{lat+0.05},{lng+0.05}];
-                        (node["amenity"="police"];way["amenity"="police"];);
-                        out center;"""
-        else:
+        if service_type not in {"hospital", "fire_station", "police"}:
             return []
-        
-        url = "http://overpass-api.de/api/interpreter"
-        response = http_requests.post(url, data=query, timeout=10)
-        
+        query = (
+            f'[out:json][timeout:8];nwr["amenity"="{service_type}"]'
+            f'(around:{int(radius)},{float(lat)},{float(lng)});out center;'
+        )
+        response = http_requests.post(
+            "https://overpass-api.de/api/interpreter",
+            data={"data": query}, timeout=10,
+            headers={"User-Agent": "RESQNET-Demo/1.0 (github.com/sanginiv11/RESQNET)"}
+        )
+
         if response.status_code == 200:
             data = response.json()
             services = []
@@ -101,13 +95,14 @@ def fetch_nearby_services(lat, lng, service_type, radius=5000):
                 }
                 services.append(service)
             
-            return services[:10]  # Return top 10 results
+            services.sort(key=lambda s: (s["lat"] - lat)**2 + ((s["lng"] - lng)*math.cos(math.radians(lat)))**2)
+            return services[:10]
         else:
             return []
     except Exception as e:
         print(f"Error fetching from Overpass API: {e}")
         # Return fallback data if API fails
-        return get_fallback_services(lat, lng, service_type)
+        return [dict(s, sample=True) for s in get_fallback_services(lat, lng, service_type)]
 
 def get_fallback_services(lat, lng, service_type):
     """Fallback to hardcoded data if API fails"""
