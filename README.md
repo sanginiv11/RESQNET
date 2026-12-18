@@ -1,199 +1,125 @@
-# RESQNET — Rule-Based Emergency Response System
+# RESQNET
 
-**Public simulation only.** Request and responder data are publicly readable. Use fictional inputs only. No actual dispatch occurs. Back up any local database before updating. Set `RESQNET_DB` to use a separate database path.
+A map-based emergency response simulator built with React, Leaflet and Flask. Choose a location, report a fictional incident and see how the simulation assigns priority and displays a responder.
 
-> A real-time emergency response web application that lets users report emergencies, view nearby services on a live map, and receive keyword-prioritized dispatch with ETA tracking.
+[Open the live demo](https://resqnetapp.netlify.app/) · [Check API health](https://resqnet-mktu.onrender.com/) · [Run locally](#run-locally) · [Explore the API](#api-reference)
 
----
+> [!WARNING]
+> **Simulation only.** Reports never dispatch emergency services. The live demo shares your alias, description and exact coordinates through a public feed. Use fictional details and a map pin away from your actual location. The phone links in **Contacts** open real Indian emergency numbers. Only use them in a genuine emergency.
 
-## 🌐 Live Deployment
+![Desktop view of the RESQNET incident form and Leaflet map centered on Pune](docs/response-map.png)
 
-| Service | URL |
-|---------|-----|
-| 🖥️ Frontend (Netlify) | [https://resqnetapp.netlify.app](https://resqnetapp.netlify.app) |
-| ⚙️ Backend API (Render) | [https://resqnet-mktu.onrender.com](https://resqnet-mktu.onrender.com) |
+## Try a scenario
 
----
+1. Select **Medical**. On a phone, open **Request assistance** first.
+2. Choose **Pick on map** and select a fictional location. You can also search by place, type coordinates or explicitly request a GPS reading.
+3. Enter `An injured child is trapped in a simulation exercise.` Select **Review request** to check the coordinates and wording before sharing.
+4. Submit the demo report. The receipt shows a request ID, priority and simulated countdown. This example matches three keywords and receives **Critical** priority.
+5. Open **Requests**, search for the ID and select **View on map**. A dashed line connects the incident to an assigned simulated responder when one exists. It represents a straight line, not a driving route.
 
-## Response map
+<details>
+<summary><strong>Mobile screenshots</strong></summary>
 
-Netlify deploy previews use in-memory reports and illustrative services. Refreshing clears preview reports. Production uses the shared Flask API.
+<p align="center">
+  <img src="docs/mobile-map.png" width="42%" alt="Mobile response map with service filters and a request assistance button">
+  <img src="docs/mobile-form.png" width="42%" alt="Mobile incident form with animated city illustration and location picker">
+</p>
 
-![RESQNET desktop with animated city artwork, incident form and Leaflet map](docs/response-map.png)
+</details>
 
-[Mobile map](docs/mobile-map.png) · [Mobile report form](docs/mobile-form.png)
+## How the simulation works
 
-1. Choose an incident type and select a point on the map. The location field also accepts a place name, coordinates or a one-time GPS reading.
-2. Open **Nearby services** to search OpenStreetMap around the selected point. The initial markers are fictional examples. Real map listings can be incomplete and do not indicate availability.
-3. Enter fictional details and review the exact location before sharing. The optional alias defaults to Demo user. The API stores the location, alias and description in a public feed.
-4. Open **Requests** to search by incident, alias or ID and filter by priority. Select **View on map** to see the incident and any assigned simulated responder. The dashed line connects two points and does not represent a driving route.
+**Map and navigation.** Leaflet renders [OpenStreetMap](https://www.openstreetmap.org/copyright) tiles. The map starts in Pune with illustrative markers. Filter hospitals, fire stations or police stations, or open **Nearby services** to see a distance-sorted list. The animated city, heartbeat and location signal respect reduced-motion preferences. The theme toggle saves your choice in the browser.
 
-Only the phone links in **Contacts** open real Indian emergency numbers. Do not call them to test this app. The simulation timer does not indicate actual arrival.
+**Service lookup.** On the live site, select **Find OpenStreetMap services** to query mapped facilities within 5 km of the selected point. Flask sorts nearby matches from Overpass and returns up to ten per category. If the lookup fails, the API may return examples marked `sample: true`. The interface excludes these from mapped results and labels demo markers separately. A working street map does not guarantee that facility lookup is available. Locations and distances cannot establish staffing, capacity or response time.
 
-## 📸 Features
+**Priority and timing.** The Flask API checks the description for eight case-insensitive substrings. Each distinct match contributes 20 points, even if the word appears several times.
 
-- 🆘 **Submit Emergency Requests** — Report Medical, Fire, Flood, Earthquake, Accident, Drowning, and more
-- 🤖 **Keyword Priority Engine** — Automatically classifies requests as CRITICAL, HIGH, or MEDIUM based on description keywords
-- 📍 **GPS Location Detection** — One-click location capture using the browser's Geolocation API
-- 🔍 **Location Name Search** — Search any address or place name (powered by OpenStreetMap Nominatim, no API key needed)
-- 🗺️ **Live Interactive Map** — Real nearby hospitals, fire stations, and police stations pulled from OpenStreetMap
-- 🕐 **ETA Tracking** — A simulated countdown in the receipt after submission
-- 🚑 **Responder Dispatch** — Simulates an assignment based on emergency type and available service records
-- 📊 **Live Dashboard** — Real-time statistics for total, critical, high, and medium priority requests
-- 🌙 **Dark / Light Mode** — Toggle between themes
-- 📞 **Emergency Contacts** — Quick-access buttons for Police (100), Ambulance (102), Fire Brigade (101), National Emergency (112)
+| Matches | Priority | Simulated ETA |
+| --- | --- | --- |
+| 0 | Medium | 5 minutes |
+| 1–2 | High | 5 minutes |
+| 3 or more | Critical | 3 minutes |
 
----
+The keywords are `trapped`, `injured`, `child`, `elderly`, `critical`, `medical`, `accident` and `severe`. The rules cannot interpret context or negation. The countdown is a preset timer and does not confirm arrival.
 
-## 🛠️ Tech Stack
+**Report storage.** The production frontend calls the Flask API on Render. SQLite stores reports and simulated responder records. The browser refreshes the shared feed about every 20 seconds. Data may disappear after a restart or redeployment if the database is on ephemeral storage. Default Netlify deploy previews keep reports in memory in the current tab and use illustrative services. Refreshing a preview clears those reports.
 
-### Frontend
-| Technology | Purpose |
-|------------|---------|
-| React 19 | UI framework |
-| Vite 8 | Build tool |
-| React Leaflet + Leaflet.js | Interactive maps |
-| OpenStreetMap (Nominatim) | Free geocoding (place name → coordinates) |
-| Netlify | Hosting & deployment |
+## Run locally
 
-### Backend
-| Technology | Purpose |
-|------------|---------|
-| Python 3.10 | Runtime |
-| Flask | Web framework |
-| Flask-CORS | Cross-origin requests |
-| SQLite | Database (requests & responders) |
-| Overpass API (OpenStreetMap) | Real nearby services data |
-| Gunicorn | Production WSGI server |
-| Render | Hosting & deployment |
+Use Python 3.10 or newer, Node.js 22.12 or newer and npm. Clone the repository and run each service in a separate terminal.
 
----
-
-## 📁 Project Structure
-
-```
-RESQNET/
-├── backend/
-│   ├── app.py              # Flask API server
-│   ├── requirements.txt    # Python dependencies
-│   ├── runtime.txt         # Python version (3.10.13)
-│   └── resqnet.db          # Local SQLite database generated on startup
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx         # Main React application
-│   │   ├── City.jsx        # Animated SVG illustration
-│   │   ├── MapView.jsx     # Leaflet markers and controls
-│   │   ├── Panels.jsx      # Review, contacts, feed and location picker
-│   │   ├── services/       # API and location helpers
-│   │   ├── App.css         # Styles
-│   │   └── main.jsx        # Entry point
-│   ├── package.json
-│   └── vite.config.js
-└── requirements.txt
+```sh
+git clone https://github.com/sanginiv11/RESQNET.git
+cd RESQNET
 ```
 
----
+### Flask API
 
-## ⚙️ API Endpoints
+From the repository root, start the API at http://127.0.0.1:5000.
 
-Base URL: `https://resqnet-mktu.onrender.com`
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/` | Health check |
-| `POST` | `/request-help` | Submit a new emergency request |
-| `GET` | `/requests` | Fetch all emergency requests |
-| `GET` | `/responders` | Fetch all active responders |
-| `PUT` | `/responders/<id>` | Update a responder's location/status |
-| `POST` | `/nearby/hospitals` | Get nearby hospitals for a lat/lng |
-| `POST` | `/nearby/fire-stations` | Get nearby fire stations for a lat/lng |
-| `POST` | `/nearby/police-stations` | Get nearby police stations for a lat/lng |
-
-### Example — Submit Emergency Request
-
-```json
-POST /request-help
-Content-Type: application/json
-
-{
-  "name": "Sangini",
-  "emergencyType": "Medical",
-  "description": "Elderly person injured and trapped",
-  "lat": 22.7196,
-  "lng": 75.8577
-}
-```
-
-**Response:**
-```json
-{
-  "id": 1,
-  "name": "Sangini",
-  "emergencyType": "Medical",
-  "priority": "CRITICAL",
-  "timestamp": "04 Jun 2026, 10:30 AM",
-  "eta_minutes": 3
-}
-```
-
-### Priority Logic
-
-The backend scores each request based on keywords in the description:
-
-| Keywords Found | Priority | ETA |
-|----------------|----------|-----|
-| 3+ keywords (score ≥ 60) | 🔴 CRITICAL | 3 mins |
-| 1–2 keywords (score ≥ 20) | 🟠 HIGH | 5 mins |
-| No keywords | 🟡 MEDIUM | 5 mins |
-
-**Trigger keywords:** `trapped`, `injured`, `child`, `elderly`, `critical`, `medical`, `accident`, `severe`
-
----
-
-## 🚀 Running Locally
-
-### Backend
-
-```bash
+```sh
 cd backend
-pip install -r requirements.txt
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
 python app.py
 ```
 
-Server runs at `http://127.0.0.1:5000`
+On Windows PowerShell, activate the environment with `.venv\Scripts\Activate.ps1`. Flask creates `resqnet.db` on startup. Set `RESQNET_DB` before launch to choose another writable database path.
 
-### Frontend
+### React frontend
 
-```bash
+From the repository root in a second terminal, start Vite at http://localhost:5173.
+
+```sh
 cd frontend
-npm install
-npm run dev
+npm ci
+npm run dev -- --port 5173 --strictPort
 ```
 
-App runs at `http://localhost:5173`
+Development uses the local API by default. To change it, copy [frontend/.env.example](frontend/.env.example) to `frontend/.env.local`, set `VITE_API_URL` and restart Vite. The API must allow the frontend origin. A custom API URL overrides preview isolation.
 
-The Vite dev server uses the local Flask API. Production builds default to Render. To override either URL, copy `frontend/.env.example` to `frontend/.env.local`, edit `VITE_API_URL` and restart Vite.
+### Checks
 
----
+| Working directory | Command | Purpose |
+| --- | --- | --- |
+| `backend/` with the virtual environment active | `python -m unittest discover -s tests` | Database initialization, routes, origin restrictions and service fallback |
+| `frontend/` | `npm test` | Coordinates, markers, place search and preview isolation |
+| `frontend/` | `npm run lint` | JavaScript and React checks |
+| `frontend/` | `npm run build` | Create the production bundle in `dist/` |
 
-## 🔮 Future Scope
+## API reference
 
-- 🌊 Flood level monitoring via IoT sensors
-- 📡 GPS rescue beacons integration
-- 🌡️ Environmental monitoring nodes
-- 🔔 Automatic disaster alert notifications
-- 📱 Mobile app (React Native)
-- 🗣️ Voice-based emergency reporting
-- 🤝 Multi-agency coordination dashboard
+The [Flask routes](backend/app.py) accept JSON. Use the local server for test submissions.
 
----
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/` | Check that Flask responds |
+| GET | `/requests` | Read the shared incident feed |
+| GET | `/responders` | Read simulated responders with dispatched status |
+| POST | `/request-help` | Save a report and return its ID, priority and timer |
+| POST | `/nearby/hospitals` | Look up hospitals from latitude and longitude |
+| POST | `/nearby/fire-stations` | Look up fire stations |
+| POST | `/nearby/police-stations` | Look up police stations |
+| PUT | `/responders/<id>` | Update a simulated responder’s coordinates and status |
 
-## 👩‍💻 Author
+A local lookup requires no report submission.
 
-**Sangini** — [github.com/sanginiv11](https://github.com/sanginiv11)
+```sh
+curl http://127.0.0.1:5000/nearby/hospitals \
+  -H 'Content-Type: application/json' \
+  -d '{"lat":18.5204,"lng":73.8567}'
+```
 
----
+If a submission times out, check **Requests** before retrying. Flask saves the incident before contacting the external service directory, so a report may already exist.
 
-## 📄 License
+## Code guide
 
-This project is open source and available under the [MIT License](LICENSE).
+- [App.jsx](frontend/src/App.jsx) manages navigation, report state and feed refreshes.
+- [MapView.jsx](frontend/src/MapView.jsx) handles Leaflet layers, markers and map controls.
+- [Panels.jsx](frontend/src/Panels.jsx) contains location selection, review, receipts, contacts and history.
+- [City.jsx](frontend/src/City.jsx) and [App.css](frontend/src/App.css) draw and animate the emergency scene.
+- [Frontend services](frontend/src/services/) handle the API, preview simulation and Nominatim place search.
+
+Built by [Sangini Verma](https://github.com/sanginiv11).
