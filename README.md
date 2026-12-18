@@ -1,6 +1,8 @@
-# RESQNET — AI-Assisted Emergency Response System
+# RESQNET — Rule-Based Emergency Response System
 
-> A real-time emergency response web application that lets users report emergencies, view nearby services on a live map, and receive AI-prioritized dispatch with ETA tracking.
+**Public simulation only.** Request and responder data are publicly readable. Use fictional inputs only. No actual dispatch occurs. Back up any local database before updating. Set `RESQNET_DB` to use a separate database path.
+
+> A real-time emergency response web application that lets users report emergencies, view nearby services on a live map, and receive keyword-prioritized dispatch with ETA tracking.
 
 ---
 
@@ -16,7 +18,7 @@
 ## 📸 Features
 
 - 🆘 **Submit Emergency Requests** — Report Medical, Fire, Flood, Earthquake, Accident, Drowning, and more
-- 🤖 **AI Priority Engine** — Automatically classifies requests as CRITICAL, HIGH, or MEDIUM based on description keywords
+- 🤖 **Keyword Priority Engine** — Automatically classifies requests as CRITICAL, HIGH, or MEDIUM based on description keywords
 - 📍 **GPS Location Detection** — One-click location capture using the browser's Geolocation API
 - 🔍 **Location Name Search** — Search any address or place name (powered by OpenStreetMap Nominatim, no API key needed)
 - 🗺️ **Live Interactive Map** — Real nearby hospitals, fire stations, and police stations pulled from OpenStreetMap
@@ -60,7 +62,7 @@ RESQNET/
 │   ├── app.py              # Flask API server
 │   ├── requirements.txt    # Python dependencies
 │   ├── runtime.txt         # Python version (3.10.13)
-│   └── resqnet.db          # SQLite database
+│   └── resqnet.db          # Local SQLite database generated on startup
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx         # Main React application
@@ -87,7 +89,6 @@ Base URL: `https://resqnet-mktu.onrender.com`
 | `POST` | `/nearby/hospitals` | Get nearby hospitals for a lat/lng |
 | `POST` | `/nearby/fire-stations` | Get nearby fire stations for a lat/lng |
 | `POST` | `/nearby/police-stations` | Get nearby police stations for a lat/lng |
-| `POST` | `/requests/clear` | Clear all requests (for testing) |
 
 ### Example — Submit Emergency Request
 
@@ -152,7 +153,7 @@ npm run dev
 
 App runs at `http://localhost:5173`
 
-> **Note:** For local development, change the API base URL in `frontend/src/App.jsx` from `https://resqnet-mktu.onrender.com` to `http://127.0.0.1:5000`.
+The Vite dev server uses the local Flask API. Production builds default to Render. To override either URL, copy `frontend/.env.example` to `frontend/.env.local`, edit `VITE_API_URL` and restart Vite.
 
 ---
 

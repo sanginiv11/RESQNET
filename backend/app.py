@@ -1,15 +1,20 @@
 from datetime import datetime
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+import os
 import sqlite3
 import json
 import requests as http_requests
 
 app = Flask(__name__)
-CORS(app)
+CORS(app, origins=[
+    "http://localhost:5173",
+    "http://127.0.0.1:5173",
+    "https://resqnetapp.netlify.app",
+])
 
 # SQLite Database Setup
-DATABASE = "resqnet.db"
+DATABASE = os.getenv("RESQNET_DB", "resqnet.db")
 
 def init_db():
     """Initialize SQLite database with tables"""
@@ -276,21 +281,6 @@ def nearby_police_stations():
     stations = fetch_nearby_services(lat, lng, "police")
     return jsonify(stations)
 
-# ---- CLEAR ALL REQUESTS (FOR TESTING) ----
-@app.route("/requests/clear", methods=["POST"])
-def clear_requests():
-    conn = sqlite3.connect(DATABASE)
-    c = conn.cursor()
-    
-    c.execute("DELETE FROM responders")
-    c.execute("DELETE FROM requests")
-    
-    conn.commit()
-    conn.close()
-    
-    return jsonify({"message": "Cleared all requests and responders"}), 200
 
-
-# ---- RUN SERVER ----
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(debug=False)
