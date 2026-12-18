@@ -15,6 +15,19 @@
 
 ---
 
+## Response map
+
+![RESQNET desktop with animated city artwork, incident form and Leaflet map](docs/response-map.png)
+
+[Mobile map](docs/mobile-map.png) · [Mobile report form](docs/mobile-form.png)
+
+1. Choose an incident type and select a point on the map. The location field also accepts a place name, coordinates or a one-time GPS reading.
+2. Open **Nearby services** to search OpenStreetMap around the selected point. The initial markers are fictional examples. Real map listings can be incomplete and do not indicate availability.
+3. Enter fictional details and review the exact location before sharing. The optional alias defaults to Demo user. The API stores the location, alias and description in a public feed.
+4. Open **Requests** to search by incident, alias or ID and filter by priority. Select **View on map** to see the incident and any assigned simulated responder. The dashed line connects two points and does not represent a driving route.
+
+Only the phone links in **Contacts** open real Indian emergency numbers. Do not call them to test this app. The simulation timer does not indicate actual arrival.
+
 ## 📸 Features
 
 - 🆘 **Submit Emergency Requests** — Report Medical, Fire, Flood, Earthquake, Accident, Drowning, and more
@@ -22,11 +35,11 @@
 - 📍 **GPS Location Detection** — One-click location capture using the browser's Geolocation API
 - 🔍 **Location Name Search** — Search any address or place name (powered by OpenStreetMap Nominatim, no API key needed)
 - 🗺️ **Live Interactive Map** — Real nearby hospitals, fire stations, and police stations pulled from OpenStreetMap
-- 🕐 **ETA Tracking** — Countdown timer + live map marker showing responder arrival time after submission
-- 🚑 **Responder Dispatch** — Automatically dispatches the nearest service unit based on emergency type
+- 🕐 **ETA Tracking** — A simulated countdown in the receipt after submission
+- 🚑 **Responder Dispatch** — Simulates an assignment based on emergency type and available service records
 - 📊 **Live Dashboard** — Real-time statistics for total, critical, high, and medium priority requests
 - 🌙 **Dark / Light Mode** — Toggle between themes
-- 📞 **Emergency Contacts** — Quick-access buttons for Police (100), Ambulance (102), Fire Brigade (101), Disaster Management (108)
+- 📞 **Emergency Contacts** — Quick-access buttons for Police (100), Ambulance (102), Fire Brigade (101), National Emergency (112)
 
 ---
 
@@ -66,6 +79,10 @@ RESQNET/
 ├── frontend/
 │   ├── src/
 │   │   ├── App.jsx         # Main React application
+│   │   ├── City.jsx        # Animated SVG illustration
+│   │   ├── MapView.jsx     # Leaflet markers and controls
+│   │   ├── Panels.jsx      # Review, contacts, feed and location picker
+│   │   ├── services/       # API and location helpers
 │   │   ├── App.css         # Styles
 │   │   └── main.jsx        # Entry point
 │   ├── package.json
